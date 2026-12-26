@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="pagehead">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="muted">Student Performance Analysis Overview</p>
+    </div>
+</div>
+
+<style>
+    .risk-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .risk-table th,
+    .risk-table td {
+        padding: 13px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .risk-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .pending-status {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .risk-alert {
+        border-left: 4px solid #dc2626;
+    }
+
+    .safe-message {
+        padding: 15px;
+        background: #ecfdf5;
+        color: #047857;
+        border-radius: 8px;
+    }
+</style>
+
+
+<!-- Main Statistics -->
+
+<div class="stats">
+
+    <div class="stat">
+        <span>Total Students</span>
+        <strong>{{ count }}</strong>
+    </div>
+
+    <div class="stat">
+        <span>Average Recorded Marks</span>
+        <strong>{{ "%.1f"|format(avg) }}%</strong>
+    </div>
+
+    <div class="stat">
+        <span>Subjects Recorded</span>
+        <strong>{{ subjects|length }}</strong>
+    </div>
+
+</div>
+
+
+<!-- Performance Category Breakdown -->
+
+<section class="card">
+
+    <h2>Performance Category Breakdown</h2>
+
+    <div class="stats">
+
+        <div class="stat">
+            <span>Excellent</span>
+            <strong>{{ performance_counts.get('Excellent', 0) }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Good</span>
+            <strong>{{ performance_counts.get('Good', 0) }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Average</span>
+            <strong>{{ performance_counts.get('Average', 0) }}</strong>
+        </div>
+
+        <div class="stat">
+            <span>Needs Improvement</span>
+            <strong>{{ performance_counts.get('Needs Improvement', 0) }}</strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- At-Risk Student Monitoring -->
+
+<section class="card risk-alert">
+
+    <h2>At-Risk Student Monitoring</h2>
+
+    <p class="muted">
+        Students requiring academic attention or pending marks entry.
+    </p>
+
+    {% if at_risk_students %}
+
+    <div class="tablewrap">
+
+        <table class="risk-table">
+
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>USN</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in at_risk_students %}
+
+                <tr>
+
+                    <td>{{ s.name }}</td>
+
+                    <td>{{ s.usn }}</td>
+
+                    <td>
+                        {% if s.percentage is not none %}
+                            {{ "%.2f"|format(s.percentage) }}%
+                        {% else %}
+                            Not Available
+                        {% endif %}
+                    </td>
+
+                    <td>
+
+                        {% if s.status == "Marks Pending" %}
+                            <span class="risk-status pending-status">
+                                Marks Pending
+                            </span>
+                        {% else %}
+                            <span class="risk-status">
+                                Needs Improvement
+                            </span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if s.percentage is not none %}
+
+                            <a href="{{ url_for('student_report', sid=s.id) }}"
+                               class="action">
+                                View Report
+                            </a>
+
+                        {% else %}
+
+                            <a href="{{ url_for('marks') }}"
+                               class="action">
+                                Enter Marks
+                            </a>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="safe-message">
+        No students currently require academic attention.
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Charts -->
+
+<div class="grid">
+
+    <section class="card">
+        <h2>Subject-wise Performance</h2>
+        <canvas id="subjectChart"></canvas>
+    </section>
+
+    <section class="card">
+        <h2>Performance Distribution</h2>
+        <canvas id="performanceChart"></canvas>
+    </section>
+
+</div>
+
+
+<!-- Quick Actions -->
+
+<section class="card">
+
+    <h2>Quick Actions</h2>
+
+    <div class="quick-actions">
+
+        <a class="action" href="{{ url_for('students') }}">
+            + Add Student
+        </a>
+
+        <a class="action" href="{{ url_for('marks') }}">
+            + Enter Marks
+        </a>
+
+        <a class="action" href="{{ url_for('reports') }}">
+            View Reports
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- Student Summary -->
+
+<section class="card">
+
+    <h2>Student Summary</h2>
+
+    <div class="tablewrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>USN</th>
+                    <th>Total Marks</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for s in recent %}
+
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.usn }}</td>
+
+                    <td>
+                        {{ s.obtained or 0 }} /
+                        {{ s.maximum or 0 }}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('student_report', sid=s.id) }}">
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No students added yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const subjectLabels = {{ subjects | map(attribute='subject') | list | tojson }};
+
+const subjectValues = {{ subjects | map(attribute='avg_pct') | list | tojson }};
+
+const performanceData = {{ performance_counts | tojson }};
+
+
+// Subject-wise Bar Chart
+
+new Chart(document.getElementById('subjectChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: subjectLabels,
+
+        datasets: [{
+            label: 'Average Marks (%)',
+            data: subjectValues,
+            backgroundColor: '#4387c7',
+            borderRadius: 6
+        }]
+    },
+
+    options: {
+        responsive: true,
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+
+});
+
+
+// Performance Distribution Pie Chart
+
+new Chart(document.getElementById('performanceChart'), {
+
+    type: 'pie',
+
+    data: {
+        labels: Object.keys(performanceData),
+
+        datasets: [{
+            data: Object.values(performanceData),
+
+            backgroundColor: [
+                '#2e8b57',
+                '#4387c7',
+                '#f0ad4e',
+                '#d9534f'
+            ]
+        }]
+    },
+
+    options: {
+        responsive: true
+    }
+
+});
+
+</script>
+
+{% endblock %}

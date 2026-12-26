@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Edit Student Details</h1>
+
+<section class="card">
+
+    <form method="post">
+
+        <label>USN</label>
+        <input type="text" name="usn"
+               value="{{ student.usn }}" required>
+
+        <label>Student Name</label>
+        <input type="text" name="name"
+               value="{{ student.name }}" required>
+
+        <label>Department</label>
+        <input type="text" name="department"
+               value="{{ student.department }}">
+
+        <label>Semester</label>
+        <input type="text" name="semester"
+               value="{{ student.semester }}">
+
+        <button type="submit">Update Student</button>
+
+    </form>
+
+</section>
+
+{% endblock %}

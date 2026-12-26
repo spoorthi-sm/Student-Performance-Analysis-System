@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Marks Management</h1>
+<p class="muted">Add, view, edit and delete student marks.</p>
+
+<div class="grid">
+
+    <!-- Enter Marks -->
+    <section class="card">
+
+        <h2>Enter or Update Marks</h2>
+
+        {% if students %}
+
+        <form method="post">
+
+            <label>Student</label>
+            <select name="student_id" required>
+                {% for s in students %}
+                <option value="{{ s.id }}">
+                    {{ s.name }} ({{ s.usn }})
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Subject</label>
+            <input
+                type="text"
+                name="subject"
+                placeholder="Java"
+                required
+            >
+
+            <label>Marks Obtained</label>
+            <input
+                type="number"
+                name="marks"
+                min="0"
+                step="0.01"
+                required
+            >
+
+            <label>Maximum Marks</label>
+            <input
+                type="number"
+                name="max_marks"
+                min="0.01"
+                step="0.01"
+                value="100"
+                required
+            >
+
+            <button type="submit">Save Marks</button>
+
+        </form>
+
+        {% else %}
+
+        <p>Add a student before entering marks.</p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Recorded Marks -->
+    <section class="card">
+
+        <h2>Recorded Marks</h2>
+
+        <div class="tablewrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for m in marks %}
+
+                    <tr>
+
+                        <td>
+                            {{ m.name }} ({{ m.usn }})
+                        </td>
+
+                        <td>
+                            {{ m.subject }}
+                        </td>
+
+                        <td>
+                            {{ m.marks }} / {{ m.max_marks }}
+                        </td>
+
+                        <td>
+
+                            <div class="student-actions">
+
+                                <a href="{{ url_for('edit_marks', mid=m.id) }}">
+                                    Edit
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="{{ url_for('delete_marks', mid=m.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete these marks?')"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="danger small"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">
+                            No marks recorded yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

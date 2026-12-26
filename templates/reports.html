@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="pagehead">
+    <div>
+        <h1>Performance Reports</h1>
+        <p class="muted">
+            View and analyse the academic performance of students.
+        </p>
+    </div>
+</div>
+
+
+<section class="card">
+
+    <h2>Student Performance Records</h2>
+
+    <p class="muted">
+        Search students and filter records by performance category.
+    </p>
+
+    <!-- Search and Filter -->
+
+    <div class="grid" style="margin-bottom: 18px;">
+
+        <div>
+            <label>Search Student</label>
+
+            <input
+                type="text"
+                id="reportSearch"
+                placeholder="Search by student name or USN..."
+                oninput="filterReports()"
+            >
+        </div>
+
+        <div>
+            <label>Performance Category</label>
+
+            <select id="categoryFilter" onchange="filterReports()">
+                <option value="">All Categories</option>
+                <option value="Excellent">Excellent</option>
+                <option value="Good">Good</option>
+                <option value="Average">Average</option>
+                <option value="Needs Improvement">Needs Improvement</option>
+            </select>
+        </div>
+
+    </div>
+
+
+    <!-- Result Count -->
+
+    <div style="margin-bottom: 15px;">
+        <strong>
+            Matching Records:
+            <span id="resultCount">{{ results|length }}</span>
+        </strong>
+
+        <button
+            type="button"
+            class="secondary small"
+            onclick="clearFilters()"
+            style="margin-left: 12px;"
+        >
+            Clear Filters
+        </button>
+    </div>
+
+
+    <!-- Reports Table -->
+
+    <div class="tablewrap">
+
+        <table id="reportsTable">
+
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>USN</th>
+                    <th>Total Marks</th>
+                    <th>Percentage</th>
+                    <th>Performance</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for r in results %}
+
+                <tr class="report-row">
+
+                    <td>{{ r.student.name }}</td>
+
+                    <td>{{ r.student.usn }}</td>
+
+                    <td>
+                        {{ r.obtained }} / {{ r.maximum }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ "%.2f"|format(r.percentage) }}%
+                        </strong>
+                    </td>
+
+                    <td class="category-cell">
+                        {{ r.category }}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('student_report', sid=r.student.id) }}">
+                            View Details
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No student records available.</td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="noResults" style="display: none;">
+                    <td colspan="6">No matching records found.</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- Search and Filter Script -->
+
+<script>
+
+function filterReports() {
+
+    const searchValue =
+        document.getElementById("reportSearch").value.toLowerCase();
+
+    const categoryValue =
+        document.getElementById("categoryFilter").value.toLowerCase();
+
+    const rows = document.querySelectorAll(".report-row");
+
+    const noResults = document.getElementById("noResults");
+
+    let visibleCount = 0;
+
+    rows.forEach(function(row) {
+
+        const rowText = row.textContent.toLowerCase();
+
+        const category = row.querySelector(".category-cell")
+                             .textContent.trim().toLowerCase();
+
+        const matchesSearch = rowText.includes(searchValue);
+
+        const matchesCategory =
+            categoryValue === "" || category === categoryValue;
+
+        if (matchesSearch && matchesCategory) {
+
+            row.style.display = "";
+            visibleCount++;
+
+        } else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+    document.getElementById("resultCount").textContent = visibleCount;
+
+    if (noResults) {
+        noResults.style.display =
+            visibleCount === 0 && rows.length > 0 ? "" : "none";
+    }
+
+}
+
+
+function clearFilters() {
+
+    document.getElementById("reportSearch").value = "";
+
+    document.getElementById("categoryFilter").value = "";
+
+    filterReports();
+
+}
+
+</script>
+
+{% endblock %}

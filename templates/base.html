@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+
+<html lang="en"> <head>     <meta charset="UTF-8">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Student Performance Analysis System</title>     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"> </head>
+
+<body>
+
+{% if session.get("logged_in") %}
+
+<div class="app-layout">
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+            <h2>Student Analytics</h2>
+            <small>Performance System</small>
+        </div>
+    </div>
+
+    <div class="sidebar-section">MAIN MENU</div>
+
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard') }}">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('students') }}">
+            <span class="nav-icon">👨‍🎓</span>
+            <span>Students</span>
+        </a>
+
+        <a href="{{ url_for('marks') }}">
+            <span class="nav-icon">📝</span>
+            <span>Marks Management</span>
+        </a>
+
+        <a href="{{ url_for('reports') }}">
+            <span class="nav-icon">📄</span>
+            <span>Reports</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <span>👤</span>
+            <span>Administrator</span>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">
+            <span>🚪</span>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<div class="main-area">
+    <header class="topbar">
+        <div>
+            <h3>Student Performance Analysis System</h3>
+        </div>
+        <div class="topbar-user">Admin</div>
+    </header>
+
+{% else %}
+
+<div class="login-layout">
+{% endif %}
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if session.get("logged_in") %}
+    <main class="content-area">
+    {% endif %}
+
+        {% block content %}{% endblock %}
+
+    {% if session.get("logged_in") %}
+    </main>
+
+    <footer class="footer">
+        Student Performance Analysis System
+    </footer>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

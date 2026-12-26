@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Edit Marks</h1>
+
+<p class="muted">Update the student's subject marks.</p>
+
+<section class="card">
+
+    <form method="post">
+
+        <label>Student</label>
+
+        <select name="student_id" required>
+
+            {% for s in students %}
+
+            <option
+                value="{{ s.id }}"
+                {% if s.id == mark.student_id %}selected{% endif %}
+            >
+                {{ s.name }} ({{ s.usn }})
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <label>Subject</label>
+
+        <input
+            type="text"
+            name="subject"
+            value="{{ mark.subject }}"
+            required
+        >
+
+
+        <label>Marks Obtained</label>
+
+        <input
+            type="number"
+            name="marks"
+            value="{{ mark.marks }}"
+            min="0"
+            step="0.01"
+            required
+        >
+
+
+        <label>Maximum Marks</label>
+
+        <input
+            type="number"
+            name="max_marks"
+            value="{{ mark.max_marks }}"
+            min="0.01"
+            step="0.01"
+            required
+        >
+
+
+        <button type="submit">Update Marks</button>
+
+        <a href="{{ url_for('marks') }}" class="action">
+            Cancel
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}
